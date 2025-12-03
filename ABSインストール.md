@@ -122,180 +122,107 @@ chonw -R asterisk:asterisk /var/lib/asterisk/sounds/ja
 ```
 ## ABSのインストール
 
-ABS「そのもの」はAsteriskのextenのかたまりなのですが、操作用のWebUI(ABS Panel)が付属するため、以下
-をインストールします。
+ABS「そのもの」はAsteriskのextenのかたまりなのですが、操作用のWebUI(ABS Panel)が付属するため、以下をインストールします。
 
- apt install apache2 php php-mbstring php-sqlite3
+```
+apt install apache2 php php-mbstring php-sqlite3
+```
 
 githubから適当なディレクトリにcloneします。
 
- git clone https://github.com/takao-t/abs.git
+```
+git clone https://github.com/takao-t/abs.git
+```
 
-cloneしたディレクトリに移動し作業します。<br>
-まず/etc/asteriskを削除します。samplesで入れたサンプル設定が入っているだけなので通常は問題ないはず
-ですが、もしも自分で設定した何かが入っている場合にはバックアップしてください。
+cloneしたディレクトリに移動し作業します。
 
- rm -r /etc/asterisk/*
+まず/etc/asteriskを削除します。samplesで入れたサンプル設定が入っているだけなので通常は問題ないはずですが、もしも自分で設定した何かが入っている場合にはバックアップしてください。
+
+```
+rm -r /etc/asterisk/*
+```
 
 ABSのexten類をコピーします
 
- cp -r exten/* /etc/asterisk/.
+```
+cp -r exten/* /etc/asterisk/.
+```
 
 ABSのサウンドファイルをコピーします
 
- cp sound/abs-sounds-ja.tgz /var/lib/asterisk/sounds/.
+```
+cp sound/abs-sounds-ja.tgz /var/lib/asterisk/sounds/.
+```
 
 ABSのサウンドファイルを展開しておきます
 
- cd /var/lib/asterisk/sounds
- tar xvf abs-sounds-ja.tgz
+```
+cd /var/lib/asterisk/sounds
+tar xvf abs-sounds-ja.tgz
+```
 
 /etc/asteriskに移動しファイルの権限を変更します。
 
- cd /etc/asterisk
- chown -R asterisk:asterisk *
+```
+cd /etc/asterisk
+chown -R asterisk:asterisk *
+```
 
-初期のpjsip_wizard.confを生成します。pjsip_wizard.confは最初から入っていますが、パスワードが公開さ
-れているのと同じなので必ず初期pjsip_wizard.confを生成するようにしてください。/etc/asteriskに移動し、以下を実行します。
+初期のpjsip_wizard.confを生成します。pjsip_wizard.confは最初から入っていますが、パスワードが公開されているのと同じなので必ず初期pjsip_wizard.confを生成するようにしてください。/etc/asteriskに移動し、以下を実行します。
 
- ./pj_phonegen.sh > pjsip_wizard.conf
+```
+./pj_phonegen.sh > pjsip_wizard.conf
+```
 
 Asteriskを起動します。起動したらCLIで動作していることを確認してください。
 
- systemctl restart asterisk
+```
+systemctl restart asterisk
+```
 
-Asteriskが正常に起動されていればAsteriskの設定は一旦ここまでです。<br>
-<br>
-次にWebUIのインストールを行います。gitでcloneしたABSのディレクトリに戻ってください。<br>
-WebUIのトップディレクトリ(URL)を決めます。ここでは http://{IPアドレス}/absp とします。この場合、DebianのApache標準インストールでは/var/www/html/abspとなります。ここにWebUI関連のファイルをコピーします。
+Asteriskが正常に起動されていればAsteriskの設定は一旦ここまでです。
 
- mkdir /var/www/html/absp
- cp -r panel/* /var/www/html/absp/.
- chown -R www-data:www-data /var/www/html/absp
+## ABS WebUIのインストール
 
-これでほぼ使えるのですが、1点だけ確認しておきます。ABS PanelはAMI経由でAsteriskを操作します。デフ>ォルトのインストールではユーザ名とパスワードが『決め打ち』になっていますが、AMIのbindがlocalhostだけになっているのでサーバを他の用途に使っておらず、ログインユーザもいないようなら問題はないのですが、他にログインユーザがいるような場合にはユーザとパスワードを変更してください。<br>
-<br>
+次にWebUIのインストールを行います。gitでcloneしたABSのディレクトリに戻ってください。
+
+WebUIのトップディレクトリ(URL)を決めます。ここでは http://{IPアドレス}/absp とします。この場合、DebianのApache標準インストールでは/var/www/html/abspとなります。ここにWebUI関連のファイルをコピーします。なお、OSのディストリによってはPHPが有効化されていない場合がありますので、その場合にはPHP有効化の設定も行っておいてください。
+
+```
+mkdir /var/www/html/absp
+cp -r panel/* /var/www/html/absp/.
+chown -R www-data:www-data /var/www/html/absp
+```
+
+これでほぼ使えるのですが、1点だけ確認しておきます。ABS PanelはAMI経由でAsteriskを操作します。デフ>ォルトのインストールではユーザ名とパスワードが『決め打ち』になっていますが、AMIのbindがlocalhostだけになっているのでサーバを他の用途に使っておらず、ログインユーザもいないようなら問題はないのですが、他にログインユーザがいるような場合にはユーザとパスワードを変更してください。
+
 /etc/asterisk/manager.confの次のセクションがWebUI用です。
 
- ;ABS Panel接続情報
- [abspadmin]
- secret = amipass1234
- deny=0.0.0.0/0.0.0.0
- permit=127.0.0.0/255.0.0.0
- read = system,call
- write = system,all
+```
+;ABS Panel接続情報
+[abspadmin]
+secret = amipass1234
+deny=0.0.0.0/0.0.0.0
+permit=127.0.0.0/255.0.0.0
+read = system,call
+write = system,all
+```
 
 この設定内容にあわせて/var/www/html/absp/php/amiauth.phpを修正します。
 
- <?php
- define('AMIUSERNAME', 'abspadmin');
- define('AMIPASSWORD', 'amipass1234');
- ?>
+```
+<?php
+define('AMIUSERNAME', 'abspadmin');
+define('AMIPASSWORD', 'amipass1234');
+?>
+```
 
-これで基本のインストールは終わりです。http://{IPアドレス}/abspにアクセスしてください。最初のユーザ
-登録画面が開きますので、ユーザ名とパスワードを登録してログインしてください。このユーザが最初の管理ユーザとなります。従来はファイルでユーザを管理していたため、最初の管理ユーザの設定はファイルで行う必要がありましたが、新しいWebUIではユーザ情報をAstDBに保存するようにしたため、このようにWebUIだけで
-ユーザの新規登録が可能となっています。もし管理ユーザのパスワードがわからなくなってしまった場合には、AstDBから/ABS/PANELUSER/のキーにあるユーザ名を削除してください。
+これで基本のインストールは終わりです。http://{IPアドレス}/abspにアクセスしてください。最初のユーザ登録画面が開きますので、ユーザ名とパスワードを登録してログインしてください。このユーザが最初の管理ユーザとなります。従来はファイルでユーザを管理していたため、最初の管理ユーザの設定はファイルで行う必要がありましたが、新しいWebUIではユーザ情報をAstDBに保存するようにしたため、このようにWebUIだけでユーザの新規登録が可能となっています。もし管理ユーザのパスワードがわからなくなってしまった場合には、AstDBから/ABS/PANELUSER/のキーにあるユーザ名を削除してください。
 
- *CLI> database show ABS/PANELUSER
- /ABS/PANELUSER/admin                                : ======hashed password======
+```
+*CLI> database show ABS/PANELUSER
+/ABS/PANELUSER/admin                                : ======hashed password======
+```
 
-このような形でユーザ情報が保存されています。<br>
-つまりAsteriskが動作していないとWebUIは使えません。<br>
+このような形でユーザ情報が保存されています。つまりAsteriskが動作していないとWebUIは使えません。<br>
 
-==ABSの初期設定==
-===管理ユーザー===
-前述のように最初のログイン(ユーザが一切登録されていない状態)時にログインしようとするとユーザー登録ページが開きます。ここで登録したユーザが最初の管理ユーザーとなります。ログインが可能になったなら、管理ユーザは他にユーザを登録することができるようになります。<br>
-もし、管理ユーザのパスワードを忘れるなどしてログインできなくなってしまった場合には、AstDBからABS/PANELUSERのエントリを削除すれば初期状態に戻すことができます。
-===ACL===
-Webサーバによるアクセス制御に加えて、ABS WebUIへのアクセス制御も持っています。初期状態では何も設定されていないので、どこからでもアクセス可能となっていますが、特定のアドレスやネットワークにだけ許可したい場合には [管理機能]=>[システム設定] からセキュリティの項目にあるACLを登録してください。<br>
-注意：このACLはWebUI用のACLです。PjSIPのACLは全く別ものですので注意してください。
-
-===ABS初期化===
-初めて使う場合には以下の操作を行ってください。AstDBに初期値を登録します。
-:[PBX動作設定]=>[PBX機能詳細設定] 
-::基本テクノロジ設定
-::システム・初期化->キーシステム初期化実行
-::エリア管理->エリア設定保存
-==使い方==
-大体のものは見ればわかるようになっているはずですが、たぶんわかりにくい。<br>
-UIの構成は以下のようになっています。<br>
-[[画像:ABS_NCP1.png |640px]]
-
-==オプション設定==
-ちょっと詳しい人向けの設定(オプション)
-
-===キャッシュ管理===
-新WebUIではセッションの管理を行っています。セッション情報は独自のKeyValue Storeにキャッシュしていますが、KVSとかっこいい言い方をしても単なるファイルです。ただしAstDBと表現方法に互換のあるKVSを実装しています。基本のキャッシュ先はドキュメントのルート/cacheで、以下のようにセッションファイルと最終アクティビティ時刻が記録されます。
-
- /var/www/html/absp# ls -l cache/
- total 8
- -rw-r--r-- 1 www-data www-data 13 Sep  5 09:19 ABS_PANELUSER_admin-last_activity
- -rw-r--r-- 1 www-data www-data 34 Sep  5 09:19 ABS_PANELUSER_admin-session_id
-
-最終アクティビティ時間はWebUIで何かを操作する度に記録されますので、ディスクI/Oやディスクの寿命を気にする場合にはこれをメモリ上に持つことができます。メモリ上に置くにはmemcachedを使用しますので、以下の手順で設定してください。
-
- apt install memchached php-memcached
- systemctl restart apache2
-
-もしWebUIでログインしているなら、まずはログアウトします。ログアウトしてからphp/config.phpを編集します。デフォルトインストールなら以下のようにfileを指定している個所をコメントし、memcachedの設定のコメントを外すと動きます。
-
- // キャッシュ設定 現在のところセッション情報保存にのみ使用
- // 設定可能値はfileまたはmemcached
- // memcached使用時はmemcachedのインストールとPHP拡張が必要
- //define('CACHE_MODE', 'file');
- // memcachedを使用する場合は以下の設定が必要
- define('CACHE_MODE', 'memcached');
- define('MEMCACHED_HOST', '127.0.0.1');
- define('MEMCACHED_PORT', 11211)
-
-動作しているかを確認するにはcache/の下にファイルが作成されておらず、かつWebUIの管理機能->システム設定でユーザ一覧を確認した際に「最終アクティビティ」の時刻が記録されており、何等かの操作をすることでこの時刻が更新されればセッション情報はmemcachedで保持されています。<br>
-WebUIはセッション情報以外はなるべく「書かない」ようにしてあります。情報はAMIでAstDBから取得します>が、AstDBに対して書き込むのは[設定]等がクリックされた場合だけです。<br>
-なお、memcachedが使えない場合にはファイルで保存するようにフォールバックします。<br>
-memcachedはご存じの通りin-memoryのvolatileなデータストアです。WebUIで使用しているのはブラウザのセッション情報だけなので問題にはなりません。またよほど多数のユーザを登録し多数ログインするなど極端なことをしない限りはサイズも問題にはなりません。<br>
-お勧めの方法ではありますが追加のコンポーネントが必要なことと「わかりやすさ」を優先しているため、デフォルトではfileモードを提供しています。
-
-===ファイル編集===
-WebUIからファイルの生成(トランク設定など)やAsteriskの設定ファイルを編集したい場合には以下の手順で権限類を調整する必要があります。ただし
-
-*Asteriskの設定がよくわかっていること
-*WebUIからAsteriskシステムのファイルを編集するリスク
-*もし他のWebページやコンテンツがある場合に、Asteriskの設定が変更されるリスク
-*以下の手順で何をやっているのか理解できる
-
-これらを理解した上で利用してください。<br>
-<br>
-ABS PanelというかABS自体はAsteriskのAstDBに設定値を持つことで動作が決定されています。このため『Asteriskの設定ファイルを直接変更する』ということは行いません。例えば内線の割り当てや付け替えのような操作に関してはAsteriskの設定ファイルを触る必要はありません。ですが、トランク設定等、Asteriskの動作に関わる部分は「sshでログインしてファイルを直接編集する」ような「わかっている人が操作する」ことを前提にしています。とはいえ、これは面倒だという人がいるのも事実なのでWebUIにファイル編集機能を持たせてあります。<br>
-<br>
-DebianではWebサーバはwww-data:www-dataというユーザ/グループで動作しています。Asteriskはここまでの設定であればasterisk:asteriskで動作します。WebUIからAsteriskの設定ファイルを編集させるには、Asteriskグループにwww-dataを所属させます。<br>
-
- usermod -aG asterisk www-data
-
-Webサーバを再起動します
-
- systemctl restart apache2
-
-/etc/asteriskにグループでの書き込みを許可します
-
- chmod -R g+w /etc/asterisk
-
-WebUI(ABS Panel)にログインし、[管理機能]->[システム設定]から「ファイル編集機能」を有効にします。<br>
-[ツール]->[ファイル編集]でファイル編集機能を試します。新規作成の個所でsample.txt等のファイル名を入
-れ新規作成し、保存して正しくファイルが作成/編集できることを確認します。
-==二重ログインの禁止と対処==
-新バージョンのWebUIでは複数のブラウザからの同時ログインを禁止しています。このため「ログアウトしないでブラウザを閉じた」や「別な場所でログインしたまま」などの場合に新規に入れないという問題が発生します。通常、自動ログアウト時間(デフォルト30分)を経過すると別な場所からログインできるようになるのですが、30分も待ってられないという場合には以下の対処でログインできます。ただし、サーバにsshログインできることが必要になります。
-===キャッシュモードがfileの場合===
-cache/ の下にあるセッションファイルを削除します。<br>
-ABS_PANELUSER_ユーザ名-session_id と ABS_PANELUSER_ユーザ名-last_activity がユーザに対応するファイルです。
-
-===キャッシュモードがmemcachedの場合===
-memcachedを他の用途に使っていないのであれば単純にsystemctl restart memcachedでmemcachedを再起動しクリアしてしまいます。<br>
-他の用途にも使っていて再起動できない場合にはtelnetやnc等で操作し、該当するキーを削除してください。
- get ABS_PANELUSER_admin-session_id
- VALUE ABS_PANELUSER_admin-session_id 0 26
- 50kbc2fnq71dina0abbapn62kt
- END
- get ABS_PANELUSER_admin-last_activity
- VALUE ABS_PANELUSER_admin-last_activity 1 10
- 1757488148
- END
-ファイルの場合と同様、ABS_PANEL_USER_ユーザ名のキーを持ちます。これらを削除すればログインできるようになります。
