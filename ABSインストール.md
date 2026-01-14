@@ -46,7 +46,7 @@ configureを実行します
 ./configure --with-jansson-bundled
 ```
 
-し途中でエラーが出て失敗する場合には何か足りないものがあるはずです。
+もし途中でエラーが出て失敗する場合には何か足りないものがあるはずです。
 
 makeします。
 
@@ -136,7 +136,7 @@ git clone https://github.com/takao-t/abs.git
 
 cloneしたディレクトリに移動し作業します。
 
-まず/etc/asteriskを削除します。samplesで入れたサンプル設定が入っているだけなので通常は問題ないはずですが、もしも自分で設定した何かが入っている場合にはバックアップしてください。
+まず/etc/asteriskを削除します。make samplesで入れたサンプル設定が入っているだけなので通常は問題ないはずですが、もしも自分で設定した何かが入っている場合にはバックアップしてください。
 
 ```
 rm -r /etc/asterisk/*
@@ -208,14 +208,16 @@ read = system,call
 write = system,all
 ```
 
-この設定内容にあわせて/var/www/html/absp/php/amiauth.phpを修正します。
+この設定内容にあわせて/var/www/html/absp/php/config.phpを修正します。
 
 ```
-<?php
-define('AMIUSERNAME', 'abspadmin');
-define('AMIPASSWORD', 'amipass1234');
-?>
+// AMI接続情報
+define('AMI_HOST', 'localhost');
+define('AMI_USER', 'abspadmin');
+define('AMI_PASS', 'amipass1234');
+define('AMI_PORT', '5038');
 ```
+注意:ABS 1.5からAMIハンドリングのライブラリも大きく変更されています。以前の設定方法ではなく config.php に設定を持つ方法に変わっています。
 
 これで基本のインストールは終わりです。http://{IPアドレス}/abspにアクセスしてください。最初のユーザ登録画面が開きますので、ユーザ名とパスワードを登録してログインしてください。このユーザが最初の管理ユーザとなります。従来はファイルでユーザを管理していたため、最初の管理ユーザの設定はファイルで行う必要がありましたが、新しいWebUIではユーザ情報をAstDBに保存するようにしたため、このようにWebUIだけでユーザの新規登録が可能となっています。もし管理ユーザのパスワードがわからなくなってしまった場合には、AstDBから/ABS/PANELUSER/のキーにあるユーザ名を削除してください。
 
